@@ -18,7 +18,7 @@ pub fn spawn_workers(
                 rcv.recv()
             };
 
-            match (path) {
+            match path {
                 Ok(path) => {
                     if let Err(e) = processor.process(&path) {
                         let _ = snd_err.send(e);

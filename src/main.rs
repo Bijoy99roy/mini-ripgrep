@@ -6,7 +6,7 @@ use std::{
 use anyhow::Result;
 use walkdir::WalkDir;
 
-use crate::processor::KeywordSearch;
+use crate::{error::RipgrepError, processor::KeywordSearch};
 
 mod error;
 mod orcastrator;
@@ -15,24 +15,36 @@ mod workers;
 
 fn discover_files(dir: &Path) -> Result<Vec<PathBuf>> {
     let mut files = Vec::new();
-    println!("here3");
-    for entry in WalkDir::new(dir).into_iter().filter_map(Result::ok) {
-        println!("here4");
-        if entry.file_type().is_file() {
-            println!("{:?}", entry.path().display());
-            files.push(entry.path().to_path_buf());
+    for entry_result in WalkDir::new(dir).into_iter() {
+        match entry_result {
+            Ok(entry) => {
+                if entry.file_type().is_file() {
+                    files.push(entry.path().to_path_buf());
+                }
+            }
+            Err(e) => {
+                let path = e
+                    .path()
+                    .map(|p| p.to_path_buf())
+                    .unwrap_or_else(|| dir.to_path_buf());
+
+                let io_err = e.into_io_error().unwrap_or_else(|| {
+                    std::io::Error::new(std::io::ErrorKind::Other, "Walkdir Error")
+                });
+                return Err(RipgrepError::ReadError {
+                    path,
+                    source: io_err,
+                }
+                .into());
+            }
         }
     }
-    println!("here5");
     Ok(files)
 }
 fn main() -> Result<()> {
-    println!("Here");
     let keywords = vec!["rust".to_string()];
     let processor = Arc::new(KeywordSearch::new(keywords));
-    println!("Here2");
     let files = discover_files(Path::new("./input"))?;
-
     orcastrator::orcastrate(files, processor, 4)?;
 
     Ok(())
