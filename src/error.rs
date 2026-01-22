@@ -10,7 +10,4 @@ pub enum RipgrepError {
         #[source]
         source: std::io::Error,
     },
-
-    #[error("Processing failed for {path:?}: {reason:?}")]
-    ProcessingError { path: PathBuf, reason: String },
 }
