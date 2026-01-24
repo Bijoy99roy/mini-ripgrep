@@ -1,4 +1,5 @@
 use std::{
+    env,
     path::{Path, PathBuf},
     sync::Arc,
 };
@@ -42,10 +43,21 @@ fn discover_files(dir: &Path) -> Result<Vec<PathBuf>> {
     Ok(files)
 }
 fn main() -> Result<()> {
-    let keywords = vec!["rust".to_string()];
+    const WORKERS: usize = 4;
+    let args: Vec<String> = env::args().collect();
+
+    if args.len() < 3 {
+        eprintln!("Usage:");
+        eprintln!("  mripgrep <directory> <keyword>");
+        std::process::exit(1);
+    }
+
+    let file_path = Path::new(&args[1]);
+    let keywords: Vec<String> = args[2..].iter().cloned().collect();
+
     let processor = Arc::new(KeywordSearch::new(keywords));
-    let files = discover_files(Path::new("./input"))?;
-    orcastrator::orcastrate(files, processor, 4)?;
+    let files = discover_files(file_path)?;
+    orcastrator::orcastrate(files, processor, WORKERS)?;
 
     Ok(())
 }

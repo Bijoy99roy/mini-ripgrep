@@ -26,7 +26,6 @@ impl Processor for KeywordSearch {
         for word in &self.keywords {
             if content.contains(word) {
                 println!(r#"Match {:?} -> "{}""#, path, word);
-                return Ok(());
             }
         }
         Ok(())
