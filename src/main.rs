@@ -48,7 +48,7 @@ fn main() -> Result<()> {
 
     if args.len() < 3 {
         eprintln!("Usage:");
-        eprintln!("  mripgrep <directory> <keyword>");
+        eprintln!("  mripgrep <directory> <keywords>");
         std::process::exit(1);
     }
 
